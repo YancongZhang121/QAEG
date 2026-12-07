@@ -38,7 +38,7 @@ Further details on model deployment, serving-interface integration, and reproduc
 
 ## Environment configuration
 
-Using the core modules requires a compatible LLM backend, project utility modules, an embedding model, and appropriately formatted input data. The code expects `LLMBackend`, `FormatConverter`, and `logger` through its project imports; these are separate from third-party package installation.
+Using the core modules requires a compatible LLM backend, project utility modules, an embedding model, and appropriately formatted input data. The code expects LLMBackend, FormatConverter, and logger through its project imports; these are separate from third-party package installation.
 
 Configure the inference endpoint, model identifier, model access credentials where applicable, and local model/data paths for your environment. API adapters need to preserve the expected request/response format and sampling parameters.
 
