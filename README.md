@@ -32,7 +32,6 @@ Further details on model deployment, serving-interface integration, and reproduc
 | `pipeline.py` | Main QAEG workflow |
 | `modules.py` | Evidence construction, retrieval, auditing, and reasoning components |
 | `prompts.py` | Prompt templates |
-| `evaluate.py` | Answer normalization and evaluation helpers |
 
 ## Environment configuration
 
