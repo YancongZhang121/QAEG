@@ -153,6 +153,16 @@ class qaeg:
                 })
             logger.info(f"[Fact Mining] Completed, extracted {sum([len(f['facts']) for f in filtered_facts])} retrieved triples")
 
+            # Preserve the same anchors and relational requirements for auditing.
+            initial_by_id = {row['id']: row['triples'] for row in initial_triples}
+            for contract in anchor_data:
+                contract['requirements'] = initial_by_id.get(contract['id'], [])
+            # Ground the candidate sketch in actual supplied context. Only
+            # provenance-bearing contextual triples enter the audit view.
+            filtered_facts = await self.kg_constructor.ground_context_view(
+                dataset, filtered_facts, anchor_data=anchor_data, **params
+            )
+
             # Independently elicit the parametric-memory view for audit-only use
             parametric_triples = None
             if self.enable_dual_evidence_graph:
@@ -165,7 +175,8 @@ class qaeg:
 
             return {
                 'retrieved_facts': filtered_facts,
-                'parametric_facts': parametric_triples
+                'parametric_facts': parametric_triples,
+                'anchor_data': anchor_data
             }
         else:
             raise ValueError(f"Unsupported fact mining type: {fact_mining_type}")
@@ -244,10 +255,11 @@ class qaeg:
 
         # Compress the context/parametric comparison into per-sample audit metadata
         sufficiency_scores = None
-        if self.enable_sufficiency_estimation and parametric_facts is not None:
+        if self.enable_sufficiency_estimation:
             logger.info("[Sufficiency Estimator] Calculating evidence sufficiency scores...")
             sufficiency_scores = await self.sufficiency_estimator.estimate_sufficiency(
-                dataset, parametric_facts, retrieved_facts, **params
+                dataset, parametric_facts or [], retrieved_facts,
+                anchor_data=facts.get('anchor_data', []), **params
             )
 
         # Supply a neutral disagreement field when no separate disagreement estimator is available.
